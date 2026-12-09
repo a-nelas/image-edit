@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Misprint — image editor for beautiful failures</title>
+  <meta name="description" content="Turn images into unusual patterns: failed prints, clogged nozzles, smeared ink. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23efece3'/%3E%3Crect x='6' y='5' width='5' height='22' fill='%23e3227c' opacity='.85'/%3E%3Crect x='14' y='8' width='5' height='19' fill='%23e3227c' opacity='.6'/%3E%3Crect x='22' y='4' width='4' height='20' fill='%2300a0e3' opacity='.7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Misprint</h1>
+      <span class="sub">an image editor for beautiful failures</span>
+    </div>
+    <div class="actions">
+      <label class="btn" for="file">Open image</label>
+      <input type="file" id="file" accept="image/*" hidden>
+      <button class="btn primary" id="download" type="button">Download PNG</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage" aria-label="Preview">
+      <div class="frame" id="frame">
+        <canvas id="out"></canvas>
+        <canvas id="orig" class="orig" hidden></canvas>
+        <div class="divider" id="divider" hidden><span></span></div>
+      </div>
+      <div class="stage-foot">
+        <button class="chip" id="compare" type="button" aria-pressed="false">Compare</button>
+        <span class="hint">Drop or paste an image anywhere</span>
+        <span class="status" id="status" role="status"></span>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Effect settings">
+      <nav class="effects" id="effects" aria-label="Effects"></nav>
+      <p class="tagline" id="tagline"></p>
+      <div class="section-label">Presets</div>
+      <div class="presets" id="presets"></div>
+      <div class="tools">
+        <button class="btn" id="surprise" type="button">Surprise me</button>
+        <button class="btn ghost" id="reset" type="button">Reset</button>
+      </div>
+      <form id="controls" class="controls" autocomplete="off" onsubmit="return false"></form>
+    </aside>
+  </main>
+
+  <div class="dropzone" id="dropzone" hidden><div>Drop to load</div></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
