@@ -7,7 +7,8 @@ machine; everything renders locally in a Web Worker.
 
 - **Misprint**: turns an image into an inkjet print gone wrong. You get
   print-head passes separated by bare paper, smeared and dragged ink, dry
-  cartridges that sputter back to life, clogged and over-firing nozzles,
+  cartridges that sputter back to life, cyan running dry across the page
+  (blue on one side, pink on the other), clogged and over-firing nozzles,
   channels out of register, stochastic ink grain, overspray, and textured
   paper. Presets: *Dying printer*, *Tired office printer*, *Out of cyan*,
   *Magenta only*, *Stride error* (every pass prints a squeezed copy of the
@@ -55,3 +56,9 @@ Then add it to the list in `js/effects/index.js`. The UI builds the controls
 for it from `params`. The preview renders small and the download renders large,
 so scale pixel distances by the image size and use the seed for every random
 choice.
+
+## Credits
+
+The template image `assets/template.jpg`, "Male eastern bluebird", is by the
+U.S. Fish and Wildlife Service (Southeast Region). As a work of the U.S. federal
+government it is in the public domain. Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Male_eastern_bluebird_(12815469403).jpg).

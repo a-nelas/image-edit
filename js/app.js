@@ -16,7 +16,7 @@ const state = {
   params: {},
   source: null, // full-resolution original (canvas, capped at EXPORT_MAX)
   preview: null, // ImageData at preview size
-  name: 'demo',
+  name: 'bluebird',
   split: 0.5,
   comparing: false,
   exporting: false,
@@ -175,64 +175,21 @@ async function loadFile(file) {
   }
 }
 
-/** A stylised studio portrait (a stand-in "professional photo") so the page has something to edit on first load. */
-function demoImage() {
-  const W = 720, H = 900;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-
-  const bg = g.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#a7bacd');
-  bg.addColorStop(1, '#5a6f8d');
-  g.fillStyle = bg;
-  g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(360, 380, 40, 360, 380, 420);
-  glow.addColorStop(0, 'rgba(255,255,255,0.35)');
-  glow.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = glow;
-  g.fillRect(0, 0, W, H);
-
-  // Jacket, shirt and tie.
-  g.fillStyle = '#1f2a44';
-  g.beginPath();
-  g.moveTo(40, H);
-  g.bezierCurveTo(70, 700, 200, 640, 360, 630);
-  g.bezierCurveTo(520, 640, 650, 700, 680, H);
-  g.fill();
-  g.fillStyle = '#f2f2f2';
-  g.beginPath(); g.moveTo(296, 640); g.lineTo(360, 810); g.lineTo(424, 640); g.fill();
-  g.fillStyle = '#8a1f3a';
-  g.beginPath(); g.moveTo(348, 662); g.lineTo(372, 662); g.lineTo(384, 830); g.lineTo(360, 860); g.lineTo(336, 830); g.fill();
-
-  // Neck and head.
-  g.fillStyle = '#c3896c';
-  g.fillRect(312, 520, 96, 132);
-  const skin = g.createRadialGradient(330, 370, 20, 360, 400, 195);
-  skin.addColorStop(0, '#f2caa9');
-  skin.addColorStop(1, '#b57a5e');
-  g.fillStyle = skin;
-  g.beginPath(); g.ellipse(360, 400, 135, 175, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(226, 410, 20, 38, 0, 0, Math.PI * 2); g.ellipse(494, 410, 20, 38, 0, 0, Math.PI * 2); g.fill();
-
-  // Hair.
-  g.fillStyle = '#3a2618';
-  g.beginPath(); g.ellipse(360, 300, 152, 112, 0, Math.PI, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(360, 290, 147, 70, 0, 0, Math.PI); g.fill();
-
-  // Brows, eyes, nose, mouth.
-  g.fillStyle = '#2a1a14';
-  for (const x of [300, 420]) {
-    g.fillRect(x - 30, 364, 60, 9);
-    g.beginPath(); g.ellipse(x, 402, 16, 9, 0, 0, Math.PI * 2); g.fill();
+/**
+ * The template image the page opens with: "Male eastern bluebird" by USFWS/Southeast,
+ * a US government work in the public domain (Wikimedia Commons, file 12815469403).
+ */
+async function loadTemplate() {
+  try {
+    const res = await fetch('assets/template.jpg');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bmp = await createImageBitmap(await res.blob());
+    setSource(bmp, bmp.width, bmp.height, 'bluebird');
+    bmp.close?.();
+  } catch (err) {
+    console.warn('Could not load the template image', err);
+    setStatus('Open, drop or paste an image to begin');
   }
-  g.strokeStyle = '#9a6450';
-  g.lineWidth = 5;
-  g.beginPath(); g.moveTo(360, 410); g.lineTo(346, 462); g.lineTo(366, 466); g.stroke();
-  g.strokeStyle = '#8c4a42';
-  g.lineWidth = 7;
-  g.beginPath(); g.arc(360, 478, 44, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
-  return c;
 }
 
 /* ------------------------------------------------------------------ */
@@ -566,5 +523,4 @@ state.params = loadParams(state.effect);
 buildEffectTabs();
 buildControls();
 buildPresets();
-const demo = demoImage();
-setSource(demo, demo.width, demo.height, 'demo');
+loadTemplate();

@@ -49,7 +49,7 @@ function isDragLine(bandSeed, n, streaks) {
 
 export default {
   id: 'misprint',
-  version: 5, // bump when defaults change so saved settings from older versions are dropped
+  version: 7, // bump when defaults change so saved settings from older versions are dropped
   name: 'Misprint',
   tagline: 'Clogged nozzles, dry cartridges, smeared passes and paper the printer gave up on.',
 
@@ -68,12 +68,13 @@ export default {
     { group: 'Ink' },
     { key: 'cyan', label: 'Cyan level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
     { key: 'magenta', label: 'Magenta level', type: 'range', min: 0, max: 1, step: 0.01, default: 1 },
-    { key: 'yellow', label: 'Yellow level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.2 },
-    { key: 'black', label: 'Black level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.45 },
+    { key: 'yellow', label: 'Yellow level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35 },
+    { key: 'black', label: 'Black level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3 },
     { key: 'autoLevels', label: 'Auto levels', type: 'range', min: 0, max: 1, step: 0.01, default: 0.85, hint: "Stretch the picture's tones first so dull or grey photos still read through the failing inks." },
+    { key: 'drift', label: 'Ink drift', type: 'range', min: 0, max: 1, step: 0.01, default: 0.7, hint: "Cyan is strong where the print starts and runs dry across it, so the print turns from blue to pink." },
     { key: 'detail', label: 'Image detail', type: 'range', min: 0, max: 1, step: 0.01, default: 0.85, hint: "How much of the picture's light and shade the strongest ink carries, so it reads even when other inks are dry." },
-    { key: 'density', label: 'Ink density', type: 'range', min: 0.2, max: 2, step: 0.01, default: 0.8 },
-    { key: 'contrast', label: 'Contrast', type: 'range', min: 0.5, max: 3, step: 0.05, default: 1.15, hint: 'Tone curve on the ink: higher keeps highlights clean and separates mid-tones from shadows.' },
+    { key: 'density', label: 'Ink density', type: 'range', min: 0.2, max: 2, step: 0.01, default: 0.9 },
+    { key: 'contrast', label: 'Contrast', type: 'range', min: 0.5, max: 3, step: 0.05, default: 1, hint: 'Tone curve on the ink: higher keeps highlights clean and separates mid-tones from shadows.' },
     { key: 'floor', label: 'Ink floor', type: 'range', min: 0, max: 0.6, step: 0.01, default: 0.2, hint: 'A pink wash every pass lays down, even on the white parts of the picture.' },
     { key: 'blackGen', label: 'Black generation', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'How much of the darkness is printed with black ink instead of CMY.' },
     { key: 'flicker', label: 'Ink flicker', type: 'range', min: 0, max: 1, step: 0.01, default: 0.25, hint: 'Ink level varies from pass to pass.' },
@@ -190,6 +191,19 @@ export default {
     const rng = mulberry32(Math.imul(seed, 2654435761) ^ 0x5bd1e995);
     const levels = [p.cyan, p.magenta, p.yellow, p.black];
     const squeeze = p.layout === 'squeeze';
+    // Ink drift across the print (u = 0 where the passes start, 1 where they end):
+    // cyan starts strong and runs dry, yellow and black thin out, magenta takes over.
+    const dr = p.drift;
+    const ends = [
+      [Math.min(1, p.cyan + dr * 0.55), p.cyan * (1 - dr * 0.9)],
+      [p.magenta * (1 - dr * 0.4), p.magenta],
+      [p.yellow, p.yellow * (1 - dr * 0.85)],
+      [Math.min(1, p.black * (1 + dr * 0.5)), p.black * (1 - dr * 0.5)],
+    ];
+    const levelAt = (ch, u) => {
+      const e = ends[ch];
+      return e[0] + (e[1] - e[0]) * smoothstep(0, 1, u);
+    };
     // Only the strongest colour ink(s) carry the picture's light and shade ("Image detail");
     // the weaker inks keep their true separations so the original colours still show through.
     const strongest = Math.max(p.cyan, p.magenta, p.yellow);
@@ -238,13 +252,11 @@ export default {
         const q = (j * W + i) * 4;
         // "Image detail": every colour ink also carries the picture's darkness, so the
         // image still reads when only one or two inks are left working.
-        const dark = (1 - (0.299 * r + 0.587 * g + 0.114 * b)) * p.detail;
-        if (d > 1e-4) {
-          cmyk[q] = Math.max((1 - r - k) / d, dark * carry[0]) * 255 + 0.5;
-          cmyk[q + 1] = Math.max((1 - g - k) / d, dark * carry[1]) * 255 + 0.5;
-          cmyk[q + 2] = Math.max((1 - b - k) / d, dark * carry[2]) * 255 + 0.5;
-        } else {
-          cmyk[q] = cmyk[q + 1] = cmyk[q + 2] = 255;
+        const dark = 1 - (0.299 * r + 0.587 * g + 0.114 * b);
+        const sep = d > 1e-4 ? [(1 - r - k) / d, (1 - g - k) / d, (1 - b - k) / d] : [1, 1, 1];
+        for (let c = 0; c < 3; c++) {
+          const v = carry[c] ? sep[c] + (dark - sep[c]) * p.detail : sep[c];
+          cmyk[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * 255 + 0.5;
         }
         cmyk[q + 3] = k * 255 + 0.5;
       }
@@ -282,7 +294,7 @@ export default {
       for (let c = 0; c < 4; c++) {
         const wobble = clamp01(0.5 + (rng() - 0.5) * p.flicker) * 2; // 0..2, 1 = steady
         const dropout = rng() < p.flicker * 0.2 ? 0.15 : 1;
-        band.health.push(levels[c] * wobble * dropout);
+        band.health.push(wobble * dropout); // flicker multiplier; ink level comes from levelAt()
       }
       const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng();
       if (r1 < p.ragged * 0.8) band.cutA = r2 * p.ragged * 0.45;
@@ -336,8 +348,7 @@ export default {
         // Along-the-pass multipliers: ragged start/end, edge softness. Sputter is slanted,
         // so it depends on the position across the pass too and is applied per row below.
         const sp = band.sputter && band.sputter.ch === ch ? band.sputter : null;
-        const health = band.health[ch];
-        const maxHealth = sp ? Math.max(health, sp.level) : health;
+        const flick = band.health[ch];
         for (let i = 0; i < W; i++) {
           const x = i / W;
           const rag = (noise1(x * 40, band.seed) - 0.5) * 0.04;
@@ -360,6 +371,8 @@ export default {
           const edgeNozzle = nz === 0 || nz === NOZZLES - 1;
           const dragLine = isDragLine(band.seed, nz, p.streaks);
           const gain = nozzleGain(band.seed, nz, ch, p.streaks, p.clogs);
+          const health = flick * levelAt(ch, (j + 0.5) / H);
+          const maxHealth = sp ? Math.max(health, sp.level) : health;
           if (!dragLine && (gain <= 0.001 || maxHealth <= 0.001)) continue;
 
           // Sample the source row, slid along by the pass offset + misregistration.
