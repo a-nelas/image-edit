@@ -1,4 +1,4 @@
-// Failed Print
+// Misprint
 // ------------------------------------------------------------
 // Simulates an inkjet print gone wrong: the image is split into print-head
 // passes (bands) separated by bare paper, each pass smeared and dragged along
@@ -48,8 +48,8 @@ function isDragLine(bandSeed, n, streaks) {
 }
 
 export default {
-  id: 'failed-print',
-  name: 'Failed Print',
+  id: 'misprint',
+  name: 'Misprint',
   tagline: 'Clogged nozzles, dry cartridges, smeared passes and paper the printer gave up on.',
 
   params: [

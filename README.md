@@ -1,11 +1,11 @@
-# Misprint
+# image-edit
 
 A browser-only image editor for unusual patterns. Images never leave your
 machine; everything renders locally in a Web Worker.
 
 ## Effects
 
-- **Failed Print**: turns an image into an inkjet print gone wrong. You get
+- **Misprint**: turns an image into an inkjet print gone wrong. You get
   print-head passes separated by bare paper, smeared and dragged ink, dry
   cartridges that sputter back to life, clogged and over-firing nozzles,
   channels out of register, stochastic ink grain, overspray, and textured

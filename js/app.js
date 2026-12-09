@@ -16,7 +16,7 @@ const state = {
   params: {},
   source: null, // full-resolution original (canvas, capped at EXPORT_MAX)
   preview: null, // ImageData at preview size
-  name: 'misprint-demo',
+  name: 'demo',
   split: 0.5,
   comparing: false,
   exporting: false,
@@ -175,7 +175,7 @@ async function loadFile(file) {
   }
 }
 
-/** A colourful procedural scene so the page has something to misprint on first load. */
+/** A colourful procedural scene so the page has something to edit on first load. */
 function demoImage() {
   const W = 1200, H = 900;
   const c = document.createElement('canvas');
@@ -235,7 +235,7 @@ function demoImage() {
   g.fillStyle = '#fff4e4';
   g.font = '700 132px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
   g.textBaseline = 'alphabetic';
-  g.fillText('MISPRINT', 60, 860);
+  g.fillText('IMAGE EDIT', 60, 860);
   return c;
 }
 
@@ -469,12 +469,12 @@ function selectEffect(id) {
 
 /* Remember settings between visits. */
 function saveParams() {
-  try { localStorage.setItem(`misprint:${state.effect.id}`, JSON.stringify(state.params)); } catch {}
+  try { localStorage.setItem(`image-edit:${state.effect.id}`, JSON.stringify(state.params)); } catch {}
 }
 function loadParams(fx) {
   const defaults = defaultParams(fx);
   try {
-    const saved = JSON.parse(localStorage.getItem(`misprint:${fx.id}`) || 'null');
+    const saved = JSON.parse(localStorage.getItem(`image-edit:${fx.id}`) || 'null');
     if (saved && typeof saved === 'object') {
       for (const k of Object.keys(defaults)) if (k in saved) defaults[k] = saved[k];
     }
@@ -566,4 +566,4 @@ buildEffectTabs();
 buildControls();
 buildPresets();
 const demo = demoImage();
-setSource(demo, demo.width, demo.height, 'misprint-demo');
+setSource(demo, demo.width, demo.height, 'demo');

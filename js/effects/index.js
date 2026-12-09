@@ -13,9 +13,9 @@
 // resolution (scale pixel distances by image size), because the preview is
 // rendered small and the download at full size.
 
-import failedPrint from './failed-print.js';
+import misprint from './misprint.js';
 
-export const effects = [failedPrint];
+export const effects = [misprint];
 
 export function getEffect(id) {
   return effects.find((e) => e.id === id) || effects[0];
