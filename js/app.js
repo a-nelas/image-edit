@@ -175,67 +175,63 @@ async function loadFile(file) {
   }
 }
 
-/** A colourful procedural scene so the page has something to edit on first load. */
+/** A stylised studio portrait (a stand-in "professional photo") so the page has something to edit on first load. */
 function demoImage() {
-  const W = 1200, H = 900;
+  const W = 720, H = 900;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
 
-  const sky = g.createLinearGradient(0, 0, 0, H * 0.7);
-  sky.addColorStop(0, '#1c2a68');
-  sky.addColorStop(0.55, '#c8577a');
-  sky.addColorStop(1, '#ffc178');
-  g.fillStyle = sky;
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#a7bacd');
+  bg.addColorStop(1, '#5a6f8d');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(360, 380, 40, 360, 380, 420);
+  glow.addColorStop(0, 'rgba(255,255,255,0.35)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glow;
   g.fillRect(0, 0, W, H);
 
-  const sun = g.createRadialGradient(800, 420, 10, 800, 420, 170);
-  sun.addColorStop(0, '#fff6d8');
-  sun.addColorStop(0.6, '#ffd27a');
-  sun.addColorStop(1, 'rgba(255,140,90,0)');
-  g.fillStyle = sun;
-  g.beginPath(); g.arc(800, 420, 170, 0, Math.PI * 2); g.fill();
+  // Jacket, shirt and tie.
+  g.fillStyle = '#1f2a44';
+  g.beginPath();
+  g.moveTo(40, H);
+  g.bezierCurveTo(70, 700, 200, 640, 360, 630);
+  g.bezierCurveTo(520, 640, 650, 700, 680, H);
+  g.fill();
+  g.fillStyle = '#f2f2f2';
+  g.beginPath(); g.moveTo(296, 640); g.lineTo(360, 810); g.lineTo(424, 640); g.fill();
+  g.fillStyle = '#8a1f3a';
+  g.beginPath(); g.moveTo(348, 662); g.lineTo(372, 662); g.lineTo(384, 830); g.lineTo(360, 860); g.lineTo(336, 830); g.fill();
 
-  const ridge = (base, amp, freq, phase, color) => {
-    g.fillStyle = color;
-    g.beginPath();
-    g.moveTo(0, H);
-    for (let x = 0; x <= W; x += 8) {
-      const y = base - amp * (Math.sin(x * freq + phase) * 0.6 + Math.sin(x * freq * 2.7 + phase * 1.9) * 0.3 + Math.sin(x * freq * 6.1) * 0.1);
-      g.lineTo(x, y);
-    }
-    g.lineTo(W, H);
-    g.fill();
-  };
-  ridge(560, 90, 0.006, 1.2, '#6b3f7a');
-  ridge(620, 70, 0.009, 3.1, '#3f2b63');
-  ridge(690, 50, 0.013, 0.4, '#1d1840');
+  // Neck and head.
+  g.fillStyle = '#c3896c';
+  g.fillRect(312, 520, 96, 132);
+  const skin = g.createRadialGradient(330, 370, 20, 360, 400, 195);
+  skin.addColorStop(0, '#f2caa9');
+  skin.addColorStop(1, '#b57a5e');
+  g.fillStyle = skin;
+  g.beginPath(); g.ellipse(360, 400, 135, 175, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(226, 410, 20, 38, 0, 0, Math.PI * 2); g.ellipse(494, 410, 20, 38, 0, 0, Math.PI * 2); g.fill();
 
-  const sea = g.createLinearGradient(0, 690, 0, H);
-  sea.addColorStop(0, '#16335c');
-  sea.addColorStop(1, '#0b1630');
-  g.fillStyle = sea;
-  g.fillRect(0, 690, W, H - 690);
-  g.globalAlpha = 0.5;
-  g.fillStyle = '#ffd59a';
-  for (let i = 0; i < 14; i++) {
-    const y = 700 + i * 13;
-    const half = 120 - i * 7;
-    g.fillRect(800 - half, y, half * 2, 3);
+  // Hair.
+  g.fillStyle = '#3a2618';
+  g.beginPath(); g.ellipse(360, 300, 152, 112, 0, Math.PI, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(360, 290, 147, 70, 0, 0, Math.PI); g.fill();
+
+  // Brows, eyes, nose, mouth.
+  g.fillStyle = '#2a1a14';
+  for (const x of [300, 420]) {
+    g.fillRect(x - 30, 364, 60, 9);
+    g.beginPath(); g.ellipse(x, 402, 16, 9, 0, 0, Math.PI * 2); g.fill();
   }
-  g.globalAlpha = 1;
-
-  // A printer test strip, because why not.
-  const sw = ['#00a0e3', '#e3227c', '#ffe600', '#262230', '#e94b3c', '#2fb35a', '#2b4fd8', '#ffffff'];
-  sw.forEach((col, i) => {
-    g.fillStyle = col;
-    g.fillRect(60 + i * 58, 70, 50, 50);
-  });
-
-  g.fillStyle = '#fff4e4';
-  g.font = '700 132px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
-  g.textBaseline = 'alphabetic';
-  g.fillText('IMAGE EDIT', 60, 860);
+  g.strokeStyle = '#9a6450';
+  g.lineWidth = 5;
+  g.beginPath(); g.moveTo(360, 410); g.lineTo(346, 462); g.lineTo(366, 466); g.stroke();
+  g.strokeStyle = '#8c4a42';
+  g.lineWidth = 7;
+  g.beginPath(); g.arc(360, 478, 44, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
   return c;
 }
 

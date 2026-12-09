@@ -184,6 +184,7 @@ input[type="range"]::-moz-range-thumb {
   background: var(--ink); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink);
 }
 
+select { max-width: 190px; }
 select, input[type="number"] {
   height: 30px; border: 1px solid var(--line); border-radius: 6px; background: #f7f5ef; padding: 0 8px;
 }

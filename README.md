@@ -10,7 +10,8 @@ machine; everything renders locally in a Web Worker.
   cartridges that sputter back to life, clogged and over-firing nozzles,
   channels out of register, stochastic ink grain, overspray, and textured
   paper. Presets: *Dying printer*, *Tired office printer*, *Out of cyan*,
-  *Magenta only*, *Head crash*, *Ghost pass*.
+  *Magenta only*, *Stride error* (every pass prints a squeezed copy of the
+  whole image), *Total failure*, *Head crash*, *Ghost pass*.
 
 ## Use it
 
