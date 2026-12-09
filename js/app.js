@@ -468,13 +468,18 @@ function selectEffect(id) {
 }
 
 /* Remember settings between visits. */
+const storageKey = (fx) => `image-edit:${fx.id}:v${fx.version || 1}`;
 function saveParams() {
-  try { localStorage.setItem(`image-edit:${state.effect.id}`, JSON.stringify(state.params)); } catch {}
+  try { localStorage.setItem(storageKey(state.effect), JSON.stringify(state.params)); } catch {}
 }
 function loadParams(fx) {
   const defaults = defaultParams(fx);
   try {
-    const saved = JSON.parse(localStorage.getItem(`image-edit:${fx.id}`) || 'null');
+    // Drop settings saved by older versions of this effect (or of the app).
+    for (const k of Object.keys(localStorage)) {
+      if ((k.startsWith(`image-edit:${fx.id}`) && k !== storageKey(fx)) || k.startsWith('misprint:')) localStorage.removeItem(k);
+    }
+    const saved = JSON.parse(localStorage.getItem(storageKey(fx)) || 'null');
     if (saved && typeof saved === 'object') {
       for (const k of Object.keys(defaults)) if (k in saved) defaults[k] = saved[k];
     }

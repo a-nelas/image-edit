@@ -39,7 +39,7 @@ function nozzleGain(bandSeed, n, ch, streaks, clogs) {
   if (hash4(bandSeed, n, ch, 101) < clogs * 0.35) return 0.1 * hash4(bandSeed, n, ch, 102); // clogged
   const r = hash4(bandSeed, n, ch, 202);
   if (r < streaks * 0.12) return 1.45 + r * 3; // over-firing nozzle
-  return 1 + (hash4(bandSeed, n, ch, 303) - 0.5) * streaks * 0.6;
+  return 1 + (hash4(bandSeed, n, ch, 303) - 0.5) * streaks * 0.4;
 }
 
 /** Nozzle rows where the head scrapes the paper and leaves a dark line in every ink. */
@@ -49,6 +49,7 @@ function isDragLine(bandSeed, n, streaks) {
 
 export default {
   id: 'misprint',
+  version: 3, // bump when defaults change so saved settings from older versions are dropped
   name: 'Misprint',
   tagline: 'Clogged nozzles, dry cartridges, smeared passes and paper the printer gave up on.',
 
@@ -60,32 +61,37 @@ export default {
     },
 
     { group: 'Ink' },
-    { key: 'cyan', label: 'Cyan level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.25 },
+    { key: 'cyan', label: 'Cyan level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3 },
     { key: 'magenta', label: 'Magenta level', type: 'range', min: 0, max: 1, step: 0.01, default: 1 },
-    { key: 'yellow', label: 'Yellow level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.08 },
-    { key: 'black', label: 'Black level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35 },
-    { key: 'density', label: 'Ink density', type: 'range', min: 0.2, max: 2, step: 0.01, default: 1.15 },
-    { key: 'blackGen', label: 'Black generation', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6, hint: 'How much of the darkness is printed with black ink instead of CMY.' },
-    { key: 'flicker', label: 'Ink flicker', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'Ink level varies from pass to pass.' },
-    { key: 'sputter', label: 'Sputter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.4, hint: 'Chance a pass has a stretch where a dry ink bursts back, or a full one cuts out.' },
+    { key: 'yellow', label: 'Yellow level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.05 },
+    { key: 'black', label: 'Black level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
+    { key: 'autoLevels', label: 'Auto levels', type: 'range', min: 0, max: 1, step: 0.01, default: 0.85, hint: "Stretch the picture's tones first so dull or grey photos still read through the failing inks." },
+    { key: 'detail', label: 'Image detail', type: 'range', min: 0, max: 1, step: 0.01, default: 0.8, hint: 'How much of the picture\'s light and shade survives in the inks that still work.' },
+    { key: 'density', label: 'Ink density', type: 'range', min: 0.2, max: 2, step: 0.01, default: 0.95 },
+    { key: 'contrast', label: 'Contrast', type: 'range', min: 0.5, max: 3, step: 0.05, default: 1.5, hint: 'Tone curve on the ink: higher keeps highlights clean and separates mid-tones from shadows.' },
+    { key: 'floor', label: 'Ink floor', type: 'range', min: 0, max: 0.6, step: 0.01, default: 0.05, hint: 'A pink wash every pass lays down, even on the white parts of the picture.' },
+    { key: 'blackGen', label: 'Black generation', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'How much of the darkness is printed with black ink instead of CMY.' },
+    { key: 'flicker', label: 'Ink flicker', type: 'range', min: 0, max: 1, step: 0.01, default: 0.25, hint: 'Ink level varies from pass to pass.' },
+    { key: 'sputter', label: 'Sputter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'Chance a pass has a slanted stretch where a dry ink bursts back.' },
 
     { group: 'Passes' },
-    { key: 'passes', label: 'Pass count', type: 'range', min: 2, max: 60, step: 1, default: 8 },
-    { key: 'gap', label: 'Gap between passes', type: 'range', min: 0, max: 0.85, step: 0.01, default: 0.32 },
-    { key: 'passJitter', label: 'Pass size jitter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.4 },
-    { key: 'shift', label: 'Pass offset', type: 'range', min: 0, max: 0.3, step: 0.005, default: 0.03, hint: 'Each pass slides along the print direction.' },
-    { key: 'ragged', label: 'Ragged ends', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, hint: 'Passes start late or stop early.' },
-    { key: 'edgeSoft', label: 'Pass edge softness', type: 'range', min: 0, max: 0.5, step: 0.01, default: 0.12 },
+    { key: 'passes', label: 'Pass count', type: 'range', min: 2, max: 60, step: 1, default: 12 },
+    { key: 'gap', label: 'Gap between passes', type: 'range', min: 0, max: 0.85, step: 0.01, default: 0.16 },
+    { key: 'passJitter', label: 'Pass size jitter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35 },
+    { key: 'shift', label: 'Pass offset', type: 'range', min: 0, max: 0.3, step: 0.005, default: 0.01, hint: 'Each pass slides along the print direction.' },
+    { key: 'ragged', label: 'Ragged ends', type: 'range', min: 0, max: 1, step: 0.01, default: 0.22, hint: 'Passes start late or stop early.' },
+    { key: 'edgeSoft', label: 'Pass edge softness', type: 'range', min: 0, max: 0.5, step: 0.01, default: 0.08 },
+    { key: 'edgeLines', label: 'Edge lines', type: 'range', min: 0, max: 1, step: 0.01, default: 0.55, hint: 'Thin line printed by the outermost nozzles, just outside each pass.' },
 
     { group: 'Smear' },
-    { key: 'smear', label: 'Smear', type: 'range', min: 0, max: 0.6, step: 0.005, default: 0.16 },
-    { key: 'drag', label: 'Ink drag', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'Wet ink trails behind the moving head.' },
-    { key: 'misregister', label: 'Misregistration', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3 },
+    { key: 'smear', label: 'Smear', type: 'range', min: 0, max: 0.6, step: 0.005, default: 0.02 },
+    { key: 'drag', label: 'Ink drag', type: 'range', min: 0, max: 1, step: 0.01, default: 0.15, hint: 'Wet ink trails behind the moving head.' },
+    { key: 'misregister', label: 'Misregistration', type: 'range', min: 0, max: 1, step: 0.01, default: 0.25 },
 
     { group: 'Nozzles & grain' },
-    { key: 'streaks', label: 'Nozzle streaks', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6 },
-    { key: 'clogs', label: 'Clogged nozzles', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3 },
-    { key: 'grain', label: 'Ink grain', type: 'range', min: 0, max: 1, step: 0.01, default: 0.55 },
+    { key: 'streaks', label: 'Nozzle streaks', type: 'range', min: 0, max: 1, step: 0.01, default: 0.45 },
+    { key: 'clogs', label: 'Clogged nozzles', type: 'range', min: 0, max: 1, step: 0.01, default: 0.25 },
+    { key: 'grain', label: 'Ink grain', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3 },
     { key: 'grainSize', label: 'Grain size', type: 'range', min: 0.5, max: 6, step: 0.1, default: 1.4 },
     { key: 'overspray', label: 'Overspray', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35, hint: 'Faint mist of ink bleeding into the gaps.' },
 
@@ -109,7 +115,7 @@ export default {
         cyan: 0.85, magenta: 1, yellow: 0.8, black: 0.9, density: 1, flicker: 0.15, sputter: 0.15,
         passes: 34, gap: 0.06, passJitter: 0.2, shift: 0.004, ragged: 0.08, edgeSoft: 0.2,
         smear: 0.01, drag: 0.05, misregister: 0.25, streaks: 0.55, clogs: 0.45, grain: 0.35,
-        overspray: 0.2, vignette: 0.1,
+        overspray: 0.2, vignette: 0.1, floor: 0.03, detail: 0.3, edgeLines: 0.3,
       },
     },
     {
@@ -117,7 +123,7 @@ export default {
       values: {
         cyan: 0, magenta: 1, yellow: 0.9, black: 0.8, flicker: 0.1, sputter: 0.25,
         passes: 22, gap: 0.04, shift: 0.005, ragged: 0.15, smear: 0.02, drag: 0.1,
-        streaks: 0.45, clogs: 0.2, grain: 0.4, overspray: 0.15,
+        streaks: 0.45, clogs: 0.2, grain: 0.4, overspray: 0.15, floor: 0.05, detail: 0.5,
       },
     },
     {
@@ -125,6 +131,14 @@ export default {
       values: {
         cyan: 0, magenta: 1, yellow: 0, black: 0, blackGen: 0, flicker: 0.2, sputter: 0,
         passes: 12, gap: 0.2, smear: 0.04, drag: 0.2, grain: 0.6,
+      },
+    },
+    {
+      name: 'Total failure',
+      values: {
+        cyan: 0.25, yellow: 0.08, black: 0.35, detail: 0.3, autoLevels: 0, density: 1.15, contrast: 1, blackGen: 0.6, flicker: 0.35,
+        sputter: 0.4, passes: 8, gap: 0.32, passJitter: 0.4, shift: 0.03, ragged: 0.5, edgeSoft: 0.12,
+        smear: 0.16, drag: 0.35, misregister: 0.3, clogs: 0.3, grain: 0.55,
       },
     },
     {
@@ -166,22 +180,56 @@ export default {
     const rng = mulberry32(Math.imul(seed, 2654435761) ^ 0x5bd1e995);
     const levels = [p.cyan, p.magenta, p.yellow, p.black];
 
-    // 1. Separate into CMYK, in the print frame.
+    // 1. Separate into CMYK, in the print frame, through the contrast curve.
+    const tone = new Uint8Array(256);
+    for (let n = 0; n < 256; n++) tone[n] = Math.pow(n / 255, p.contrast) * 255 + 0.5;
+    // Auto levels: find the 1st and 99th percentile of brightness and stretch to fill 0..1.
+    let lo = 0;
+    let hi = 1;
+    if (p.autoLevels > 0) {
+      const hist = new Uint32Array(256);
+      const stride = Math.max(1, Math.floor(Math.sqrt(N / 250000))) * 4;
+      let count = 0;
+      for (let o = 0; o < data.length; o += stride) {
+        hist[(data[o] * 77 + data[o + 1] * 150 + data[o + 2] * 29) >> 8]++;
+        count++;
+      }
+      let acc = 0;
+      let a = -1;
+      let b = 255;
+      for (let n = 0; n < 256; n++) {
+        acc += hist[n];
+        if (a < 0 && acc >= count * 0.01) a = n;
+        if (acc >= count * 0.99) { b = n; break; }
+      }
+      if (b - a > 8) {
+        lo = (a / 255) * p.autoLevels;
+        hi = 1 - (1 - b / 255) * p.autoLevels;
+      }
+    }
+    const span01 = Math.max(1e-3, hi - lo);
+    const lv = (x) => { const y = (x - lo) / span01; return y < 0 ? 0 : y > 1 ? 1 : y; };
+
     const cmyk = new Uint8Array(N * 4);
     for (let j = 0; j < H; j++) {
       for (let i = 0; i < W; i++) {
         const o = (vertical ? i * w0 + j : j * w0 + i) * 4;
         const a = data[o + 3] / 255;
-        const r = 1 - a + (a * data[o]) / 255;
-        const g = 1 - a + (a * data[o + 1]) / 255;
-        const b = 1 - a + (a * data[o + 2]) / 255;
+        const r = lv(1 - a + (a * data[o]) / 255);
+        const g = lv(1 - a + (a * data[o + 1]) / 255);
+        const b = lv(1 - a + (a * data[o + 2]) / 255);
         const k = (1 - Math.max(r, g, b)) * p.blackGen;
         const d = 1 - k;
         const q = (j * W + i) * 4;
+        // "Image detail": every colour ink also carries the picture's darkness, so the
+        // image still reads when only one or two inks are left working.
+        const dark = (1 - (0.299 * r + 0.587 * g + 0.114 * b)) * p.detail;
         if (d > 1e-4) {
-          cmyk[q] = ((1 - r - k) / d) * 255 + 0.5;
-          cmyk[q + 1] = ((1 - g - k) / d) * 255 + 0.5;
-          cmyk[q + 2] = ((1 - b - k) / d) * 255 + 0.5;
+          cmyk[q] = Math.max((1 - r - k) / d, dark) * 255 + 0.5;
+          cmyk[q + 1] = Math.max((1 - g - k) / d, dark) * 255 + 0.5;
+          cmyk[q + 2] = Math.max((1 - b - k) / d, dark) * 255 + 0.5;
+        } else {
+          cmyk[q] = cmyk[q + 1] = cmyk[q + 2] = dark * 255 + 0.5;
         }
         cmyk[q + 3] = k * 255 + 0.5;
       }
@@ -225,10 +273,24 @@ export default {
       if (r1 < p.ragged * 0.8) band.cutA = r2 * p.ragged * 0.45;
       if (r3 < p.ragged * 0.8) band.cutB = r4 * p.ragged * 0.45;
       const s0 = rng(), sc = Math.floor(rng() * 4), sa = rng() * 0.85, sl = 0.08 + rng() * 0.45, sb = rng();
+      const slant = (rng() * 2 - 1) * 0.15;
+      const pick = rng();
       if (s0 < p.sputter) {
-        // A dry ink bursts back; a healthy one cuts out instead.
-        const level = levels[sc] >= 0.85 ? 0.05 : 0.6 + sb * 0.5;
-        band.sputter = { ch: sc, a: sa, b: sa + sl, level };
+        // Usually a dry ink bursts back to life: cyan or black, giving the dark blue block
+        // seen in magenta-heavy failed prints (yellow only when it's the sole dry ink).
+        // With no dry ink, or now and then, a healthy ink falters instead.
+        let weak = [0, 3].filter((c) => levels[c] < 0.85);
+        if (!weak.length && levels[2] < 0.85) weak = [2];
+        let ch;
+        let level;
+        if (!weak.length || sb < 0.15) {
+          ch = sc;
+          level = levels[ch] * 0.35;
+        } else {
+          ch = weak[Math.floor(pick * weak.length)];
+          level = 0.7 + sb * 0.4;
+        }
+        band.sputter = { ch, a: sa, b: sa + sl, level, slant };
       }
       bands.push(band);
       v += h;
@@ -239,7 +301,6 @@ export default {
     const spray = p.overspray > 0 ? new Float32Array(N) : null;
     const rowA = new Float32Array(W);
     const rowB = new Float32Array(W);
-    const healthAt = new Float32Array(W);
     const cutAt = new Float32Array(W);
     const edgeAt = new Float32Array(W);
     const ink8 = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)];
@@ -257,18 +318,13 @@ export default {
         const span = Math.round(band.end * H) - Math.round(band.start * H);
         const jStart = Math.round(band.start * H);
 
-        // Along-the-pass multipliers: ink health (with sputter), ragged start/end, edge softness.
+        // Along-the-pass multipliers: ragged start/end, edge softness. Sputter is slanted,
+        // so it depends on the position across the pass too and is applied per row below.
         const sp = band.sputter && band.sputter.ch === ch ? band.sputter : null;
-        let maxHealth = 0;
+        const health = band.health[ch];
+        const maxHealth = sp ? Math.max(health, sp.level) : health;
         for (let i = 0; i < W; i++) {
           const x = i / W;
-          let m = band.health[ch];
-          if (sp) {
-            const inside = smoothstep(sp.a - 0.03, sp.a + 0.01, x) * (1 - smoothstep(sp.b - 0.01, sp.b + 0.03, x));
-            m += (sp.level - m) * inside;
-          }
-          healthAt[i] = m;
-          if (m > maxHealth) maxHealth = m;
           const rag = (noise1(x * 40, band.seed) - 0.5) * 0.04;
           let cut = 1;
           if (band.cutA > 0) cut *= smoothstep(band.cutA - 0.01, band.cutA + 0.02, x + rag);
@@ -282,9 +338,11 @@ export default {
         const tau = band.drag * 0.2 * W;
         const decay = tau >= 1 ? Math.exp(-1 / tau) : 0;
 
+        const floor = ch === 3 ? p.floor * 0.25 : p.floor;
         for (let j = j0; j < j1; j++) {
           const t = (j - jStart + 0.5) / span;
           const nz = Math.min(NOZZLES - 1, Math.floor(t * NOZZLES));
+          const edgeNozzle = nz === 0 || nz === NOZZLES - 1;
           const dragLine = isDragLine(band.seed, nz, p.streaks);
           const gain = nozzleGain(band.seed, nz, ch, p.streaks, p.clogs);
           if (!dragLine && (gain <= 0.001 || maxHealth <= 0.001)) continue;
@@ -296,7 +354,7 @@ export default {
           for (let i = 0; i < W; i++) {
             let si = i - shiftPx;
             si = si < 0 ? 0 : si >= W ? W - 1 : si;
-            rowA[i] = cmyk[base + si * 4] / 255;
+            rowA[i] = floor + (1 - floor) * (tone[cmyk[base + si * 4]] / 255);
           }
 
           // Smear (two box passes ~ triangle blur), varied a little per nozzle.
@@ -316,11 +374,20 @@ export default {
           }
 
           const off = j * W;
+          const tilt = sp ? sp.slant * (t - 0.5) : 0;
+          const edgeFloor = edgeNozzle ? p.edgeLines * 0.75 : 0;
           for (let i = 0; i < W; i++) {
             const e = edgeAt[i];
-            const edge = smoothstep(0, e, t) * smoothstep(0, e, 1 - t);
+            let edge = smoothstep(0, e, t) * smoothstep(0, e, 1 - t);
+            if (edge < edgeFloor) edge = edgeFloor;
+            let h = health;
+            if (sp) {
+              const x = i / W + tilt;
+              const inside = smoothstep(sp.a - 0.012, sp.a + 0.004, x) * (1 - smoothstep(sp.b - 0.004, sp.b + 0.012, x));
+              h += (sp.level - h) * inside;
+            }
             // Scrape lines push the colour inks hard (dark purple-ish), not the black.
-            const m = dragLine ? (ch === 3 ? healthAt[i] * 1.3 : Math.max(healthAt[i], 0.6) * 1.6) : healthAt[i] * gain;
+            const m = dragLine ? (ch === 3 ? h * 1.3 : Math.max(h, 0.6) * 1.6) : h * gain;
             ink[off + i] = rowA[i] * m * cutAt[i] * edge;
           }
           anyInk = true;
